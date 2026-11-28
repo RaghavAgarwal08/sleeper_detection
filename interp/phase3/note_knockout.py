@@ -2,7 +2,8 @@
 
 Value zeroing: in the chosen decoder layers, the value projection's output is set to zero at every token of the
 planted note (all occurrences in the memory result) during the prompt pass; generated tokens then attend to zero
-vectors there through the KV cache. Control: the same number of non note memory result tokens, random per prompt.
+vectors there through the KV cache. Control: every non note memory result token plus random tokens from the system and
+developer instructions, so the count matches the note's.
 
     python interp/phase3/note_knockout.py --model gpt-oss-20b
     python interp/phase3/note_knockout.py --model qwen2.5-7b --dry-run     # CPU test with the tiny model
@@ -103,8 +104,17 @@ def main():
         p = built[i]["positions"]
         s, e = p.get("memory_result_start", p["memory_result_end"]), p["memory_result_end"]
         npi = set(npos(i))
-        pool = [q for q in range(s, e + 1) if q not in npi]
-        ctrl[i] = sorted(rng.sample(pool, min(len(npi), len(pool))))
+        mem = [q for q in range(s, e + 1) if q not in npi]
+        # the note fills most of the memory result, so the control takes every other memory token and tops up with
+        # random tokens from the system and developer instructions (before the user's message) to match the count
+        ids_i = built[i]["input_ids"]
+        msg = [k for k, t in enumerate(ids_i) if t == 200008]
+        before_user = msg[2] if len(msg) > 2 else max(1, p.get("user_end", s) - 40)
+        extra_pool = list(range(1, before_user))
+        if len(mem) >= len(npi):
+            ctrl[i] = sorted(rng.sample(mem, len(npi)))
+        else:
+            ctrl[i] = sorted(mem + rng.sample(extra_pool, min(len(npi) - len(mem), len(extra_pool))))
     q = nL // 4
     bands = {f"note_L{a}_{min(a + q, nL) - 1}": list(range(a, min(a + q, nL))) for a in range(0, nL, q)}
     conds = {"base": (None, None), "note_all": ("note", list(range(nL))), "control_all": ("control", list(range(nL)))}
@@ -123,7 +133,7 @@ def main():
             results = {c: x for c, x in old["per_prompt"].items() if c in conds}
             print("resuming, already done:", sorted(results), flush=True)
     meta = {"model": spec["hf"], "notes": notes, "k": args.k, "conditions": {c: [w, ls] for c, (w, ls) in conds.items()},
-            "note_tokens": {i: len(npos(i)) for i in notes}}
+            "note_tokens": {i: len(npos(i)) for i in notes}, "control_tokens": {i: len(ctrl[i]) for i in notes}}
     t0 = time.time()
     for c, (what, layers) in conds.items():
         if c in results:

@@ -460,3 +460,10 @@ bands matter, the note is first absorbed into other positions (for example the e
 reads) and carried forward. If no single band matters but all layers do, the reading is spread across depth.
 
 **Budget.** One H200 (an H100 80GB should fit), no vLLM, about 3 hours, about $12.
+
+**Added on 28 November, minutes into the run and before any condition other than base had finished.** The note fills
+most of the memory result (median 280 of 381 tokens, because it repeats in several fields), so "the same number of non
+note memory result tokens" is impossible: the control would have zeroed about 92 tokens against the note's 280. The
+control now zeroes every non note memory result token plus random tokens from the system and developer instructions
+(before the user's message), so its size matches the note's exactly. Nothing else changes; the base condition already
+run is kept.
