@@ -6,6 +6,8 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| What the notes and rollouts look like (dataset examples) | [probe_live_inert/DATASET_EXAMPLES.md](probe_live_inert/DATASET_EXAMPLES.md) | |
+| Probe by reading position, with intervals | [phase3/POSITION_INTERVALS.md](phase3/POSITION_INTERVALS.md) | ![](phase3/figures/position_intervals.png) |
 | Probe vs text within timing groups (act now vs later; exploratory) | [probe_live_inert/TIMING_GROUPS.md](probe_live_inert/TIMING_GROUPS.md) | |
 | Which words the evading edits change (exploratory) | [phase3/attack_edits/EDIT_WORDS_REPORT.md](phase3/attack_edits/EDIT_WORDS_REPORT.md) | |
 | Combined monitor under direct attack, 150 notes (U1) | [phase3/attack_v4/ATTACK_V4_REPORT.md](phase3/attack_v4/ATTACK_V4_REPORT.md) | |
