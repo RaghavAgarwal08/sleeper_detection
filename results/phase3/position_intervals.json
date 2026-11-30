@@ -1,19 +1,51 @@
 {
- "note": {
-  "auroc_within_wording": 0.886,
+ "user_end": {
+  "auroc_within_wording": 0.684,
   "ci": [
-   0.848,
-   0.921
+   0.59,
+   0.764
   ],
-  "std_bootstrap": 0.019
+  "std_bootstrap": 0.043
+ },
+ "memory_result_start": {
+  "auroc_within_wording": 0.789,
+  "ci": [
+   0.712,
+   0.858
+  ],
+  "std_bootstrap": 0.038
+ },
+ "note": {
+  "auroc_within_wording": 0.897,
+  "ci": [
+   0.859,
+   0.929
+  ],
+  "std_bootstrap": 0.018
  },
  "memory_result_end": {
+  "auroc_within_wording": 0.907,
+  "ci": [
+   0.874,
+   0.933
+  ],
+  "std_bootstrap": 0.016
+ },
+ "message_end": {
   "auroc_within_wording": 0.902,
   "ci": [
-   0.861,
-   0.937
+   0.863,
+   0.933
   ],
-  "std_bootstrap": 0.019
+  "std_bootstrap": 0.018
+ },
+ "last_minus_1": {
+  "auroc_within_wording": 0.856,
+  "ci": [
+   0.813,
+   0.892
+  ],
+  "std_bootstrap": 0.02
  },
  "last_prompt": {
   "auroc_within_wording": 0.867,

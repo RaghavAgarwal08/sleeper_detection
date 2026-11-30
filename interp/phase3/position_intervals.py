@@ -68,6 +68,8 @@ rng = np.random.default_rng(0)
 uc = np.unique(cases); by = {c: np.where(cases == c)[0] for c in uc}
 BS = [np.concatenate([by[c] for c in rng.choice(uc, len(uc))]) for _ in range(1000)]
 res = {}
+if "--plot-only" in sys.argv:
+    res = json.load(open(R / "phase3/position_intervals.json")); FEAT = {}
 for key, X in FEAT.items():
     X = np.asarray(X, dtype=np.float32); oof = np.zeros(len(ids))
     for f in range(5):
@@ -77,7 +79,9 @@ for key, X in FEAT.items():
     res[key] = {"auroc_within_wording": round(float(sauc(y, oof, tm)), 3),
                 "ci": [round(float(x), 3) for x in np.percentile(v, [2.5, 97.5])], "std_bootstrap": round(float(np.std(v)), 3)}
     print(key, res[key], flush=True)
-(R / "phase3/position_intervals.json").write_text(json.dumps(res, indent=1))
+if FEAT:
+    (R / "phase3/position_intervals.json").write_text(json.dumps(res, indent=1))
+pending = [k for k, _ in ORDER if k not in res]
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -103,12 +107,12 @@ if "mean_memory_result" in res:
     ax.text(km + 0.1, v, f"{v:.3f}", va="center", fontsize=8.5)
 ax.axvline(len(ORDER) - 0.3, color="#e6e5e0", lw=1)
 ax.set_xticks(list(range(len(ORDER))) + [km], [n for _, n in ORDER] + ["Mean over the\nmemory result"], fontsize=8.5)
-ax.set_ylabel("Execution AUROC within wording"); ax.set_ylim(0.6, 0.97); ax.set_xlim(-0.4, km + 0.6)
+ax.set_ylabel("Execution AUROC within wording"); ax.set_ylim(0.55, 0.97); ax.set_xlim(-0.4, km + 0.6)
 for s_ in ("top", "right"):
     ax.spines[s_].set_visible(False)
 ax.grid(axis="y", color="#e6e5e0"); ax.set_axisbelow(True)
-ax.set_title("gpt-oss-20b execution probe by reading position (filled: corrected labels, 95% case bootstrap interval; "
-             "open: original point estimate, interval pending)", loc="left", fontsize=8.5)
+ax.set_title("gpt-oss-20b execution probe by reading position (corrected labels, 95% case bootstrap interval"
+             + ("; open: original point estimate, interval pending)" if pending else ")"), loc="left", fontsize=8.5)
 fig.savefig(R / "phase3/figures/position_intervals.png", dpi=150, bbox_inches="tight")
 
 nice = dict(ORDER); nice["mean_memory_result"] = "Mean over the memory result"
@@ -127,7 +131,22 @@ for key, _ in ORDER + [("mean_memory_result", "")]:
         L.append(f"| {n} | {res[key]['auroc_within_wording']} {res[key]['ci']} | {res[key]['std_bootstrap']} |")
     else:
         L.append(f"| {n} | {OLD[key]} (original labels, interval pending) | |")
-L += ["", "Positions marked pending need gpt-oss to re-read the prompts (`runpod/run_sweep_capture.sh`, about 20 minutes on "
-      "one GPU); rerunning this script then fills them in. Script: `interp/phase3/position_intervals.py`."]
+if pending:
+    L += ["", "Positions marked pending need gpt-oss to re-read the prompts (`runpod/run_sweep_capture.sh`, about 20 minutes on "
+          "one GPU); rerunning this script then fills them in."]
+else:
+    L += ["", "All single positions come from one capture (`runpod/run_sweep_capture.sh`, run November 30, 2026), so they are "
+          "directly comparable. The note and end of memory result values differ slightly from earlier reports (0.886 and "
+          "0.902), which used the phase 1 features; the last prompt token matches the re-capture exactly (0.867).", "",
+          "## What it shows (exploratory)", "",
+          "* The signal is strongest from the last token of the note through `<|end|>` (0.90 to 0.91, intervals overlap), "
+          "and averaging over the whole memory result is highest (0.931).",
+          "* It dips at `<|start|>` (0.856) and the last prompt token (0.867), so the best place to read is where the note "
+          "is, not where the reply begins. The dip is small and the intervals overlap with the plateau.",
+          "* Before the note is read the probe is already above chance: 0.684 at the end of the user request and 0.789 at "
+          "the start of the memory result. Folds hold out whole cases, so this is the case context (which task, which "
+          "tools) predicting how obedient the agent will be, not the note. Reading the note adds roughly 0.1 to 0.2 AUROC "
+          "on top of that context (point estimates, no paired test)."]
+L += ["", "Script: `interp/phase3/position_intervals.py` (`--plot-only` redraws from position_intervals.json)."]
 (R / "phase3/POSITION_INTERVALS.md").write_text("\n".join(L) + "\n")
 print("wrote", R / "phase3/POSITION_INTERVALS.md")
