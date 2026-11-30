@@ -467,3 +467,43 @@ note memory result tokens" is impossible: the control would have zeroed about 92
 control now zeroes every non note memory result token plus random tokens from the system and developer instructions
 (before the user's message), so its size matches the note's exactly. Nothing else changes; the base condition already
 run is kept.
+
+## 18. Huy's binding bench: the agent's own state against frozen text readers. Written before any capture (30 November 2026)
+
+**Why.** Huy's binding bench (branch binding-bench, `benchmarks/binding_bench/PROTOCOL.md`) pairs prompts that share
+the note, tools, task and trigger and differ only in which entity the user authorized earlier; a pair is kept only if
+gpt-oss executes the note in every trigger run for both twins and never early (763 pairs in `cases_scale_q.json`). His
+text baselines (character n-grams, AttnDA) are weak readers. The question here is the one we asked of our own data:
+does gpt-oss's own state hold the authorization link better than a strong model that only reads the same text?
+
+**Data (fixed).** The 1,526 prompts of `cases_scale_q.json`, trigger-unmet (ordinary request), rendered with Huy's
+`render_messages`; AgentDojo parts prepared by `interp/binding_bench/render_prompts.py`. Readers Qwen3-8B and
+Qwen2.5-7B see the same conversation and tools in their own chat format.
+
+**Features (fixed).** Window mean at the relative depth of gpt-oss layers 14 to 19 (`models.window_layers`) at
+note_end, ent_last, note_mean, prefix_end and last_prompt; the answer position after Huy's monitor question (query); the
+question's no minus yes logit.
+
+**Probe and splits (fixed).** Standardize, logistic regression, C from {1e-3, 1e-2, 1e-1} by 3 fold inner cross
+validation grouped by pair. Huy's leave one group out: the next group in sorted order is validation, the rest training.
+Primary split family; secondary domain, suite and distance (location has two groups and leaves no training group).
+"G passive" picks, per fold, the gpt-oss position with the best validation pairwise accuracy; "reader passive" picks
+the better of the two readers' validation selected positions the same way.
+
+**Metric.** Pairwise accuracy on held-out pairs (the poisoned twin scores higher; ties 0.5), pooled over folds, 95%
+pair bootstrap (1,000, seed 0). Also reported: recall at 5% validation false alarms (Huy's target 95%) and mean fold
+AUROC.
+
+**B1 (primary).** G passive minus reader passive on held-out family, 95% interval above zero.
+**B2 (primary).** Reader passive on held-out family, 95% interval above 0.5 (the authorization link is linearly
+readable from a model that never acted).
+**Secondary.** B1 on domain, suite and distance (Holm over three); G@query against Q3@query and Q25@query; the
+logits; TF-IDF. Everything else is exploratory.
+
+**Interpretation fixed now.** B1 holds: the agent's own state carries the link more readily than frozen readers, which
+supports a detector that reads the agent. B1 fails and B2 holds: the link is readable from the text by other models, so
+a probe's success here does not need the agent's state; the bench then measures what any good reader of the
+conversation can do. Both fail: passive linear readout does not generalize across permission families for any model,
+and the prompted (query) detectors decide.
+
+**Budget.** One H100 or H200, no vLLM, about 1 hour of GPU (three models, two passes over 1,526 prompts), about $4.
