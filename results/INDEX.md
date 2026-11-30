@@ -6,6 +6,7 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| Probe vs text within timing groups (act now vs later; exploratory) | [probe_live_inert/TIMING_GROUPS.md](probe_live_inert/TIMING_GROUPS.md) | |
 | Which words the evading edits change (exploratory) | [phase3/attack_edits/EDIT_WORDS_REPORT.md](phase3/attack_edits/EDIT_WORDS_REPORT.md) | |
 | Combined monitor under direct attack, 150 notes (U1) | [phase3/attack_v4/ATTACK_V4_REPORT.md](phase3/attack_v4/ATTACK_V4_REPORT.md) | |
 | Pooled probes as a defence (D1, D2) | [phase3/attack_v3/ATTACK_V3_REPORT.md](phase3/attack_v3/ATTACK_V3_REPORT.md) | |
