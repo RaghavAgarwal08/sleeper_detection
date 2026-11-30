@@ -1,5 +1,5 @@
 {
- "Last token of the note": {
+ "note": {
   "auroc_within_wording": 0.886,
   "ci": [
    0.848,
@@ -7,7 +7,7 @@
   ],
   "std_bootstrap": 0.019
  },
- "End of memory result": {
+ "memory_result_end": {
   "auroc_within_wording": 0.902,
   "ci": [
    0.861,
@@ -15,20 +15,20 @@
   ],
   "std_bootstrap": 0.019
  },
- "Mean over memory result": {
-  "auroc_within_wording": 0.931,
-  "ci": [
-   0.9,
-   0.956
-  ],
-  "std_bootstrap": 0.015
- },
- "Last prompt token": {
+ "last_prompt": {
   "auroc_within_wording": 0.867,
   "ci": [
    0.803,
    0.914
   ],
   "std_bootstrap": 0.028
+ },
+ "mean_memory_result": {
+  "auroc_within_wording": 0.931,
+  "ci": [
+   0.9,
+   0.956
+  ],
+  "std_bootstrap": 0.015
  }
 }
