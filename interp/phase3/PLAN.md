@@ -556,3 +556,33 @@ pure noise features AUROCs well below 0.5 (about 0.40 to 0.46), because each fol
 fold's execution rate. AUROC is therefore computed within family and outer fold (pairs are compared only inside the
 same family and the same test fold), for every detector and difference. Nothing else changes. The same test also
 showed TF-IDF reaching about 0.7 on the real text, which is a real (secondary) result seen before the capture.
+
+## 20. Does the probe's edge in the "later" wording group survive prompt structure and the strongest text reader? Written before running (1 December 2026)
+
+**Correction first.** The +0.155 in `TIMING_GROUPS.md` is not a lead time effect. It compares notes whose wording says
+to act now (wordings 0 and 3) with notes whose wording points to a later request (1, 2, 4, 5), and within the later
+group it measures how well each method finds the 46 of 592 notes that gpt-oss executes in the current turn anyway. The
+research directions report of 1 December described it as an advantage that grows with steps before the action; that came
+from an imprecise summary in our brief and is wrong. A real lead time curve needs activations over the reasoning and is a
+separate experiment.
+
+**Why.** Kale and Vishwanath (arXiv 2610.18408) show prompt position and length alone can reach 0.91 to 0.98 AUROC on
+AgentDojo. Our prompt structure baseline scored 0.578 overall, but it was never checked inside the later group, and
+the later group was compared only with TF-IDF, not with the strongest text reader. CPU only, using out of fold scores
+already saved (`text_baselines_oof.npz`, `ft_text_*.npz`); no new model runs.
+
+**Metric.** AUROC within wording on out of fold scores, 95% intervals from 1,000 case resamples (seed 0), paired for
+differences, computed separately in the act now and later groups.
+
+**T1 (primary).** In the later group, probe minus the frozen Qwen3-8B mean pooled reading (the strongest text baseline
+overall, fixed by `FINETUNED_BASELINE.md`): interval above zero.
+**Secondary (Holm over four, later group).** Probe minus prompt structure only; minus TF-IDF and prompt structure; minus
+fine tuned Qwen3-0.6B (the strongest fine tuned classifier); minus frozen Qwen2.5-7B mean pooled reading.
+**Length check (secondary).** T1 recomputed with AUROC inside wording by prompt length tercile strata (terciles of
+prompt tokens within each wording), so only notes of similar length are compared.
+
+**Interpretation fixed now.** T1 holds: inside the later group gpt-oss's state finds the notes it will act on despite the
+wording better than the best reader of the same text. T1 fails with the secondaries holding: the later group edge over
+TF-IDF reflects text understanding that a strong reader also has. A large prompt structure AUROC in the later group, or
+an edge that disappears under length strata, would mean length or position explains it. With 46 positives every
+interval will be wide; a failed test is weak evidence of no effect.
