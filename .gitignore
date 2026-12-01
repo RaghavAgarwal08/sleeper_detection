@@ -54,3 +54,4 @@ results/phase3/attack_v4/*.npz
 results/phase3/attack_v4/state.json
 results/phase3/gpt-oss-20b/sweep_features.npz
 results/binding_bench/*.npz
+results/phase3/resample/*.npz
