@@ -6,6 +6,7 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| Binding bench: predicting which poisoned notes gpt-oss carries out (E1, E2, section 19) | [binding_bench/EXECUTION_REPORT.md](binding_bench/EXECUTION_REPORT.md) | |
 | Timing groups against prompt structure and the strongest text reader (T1, section 20) | [probe_live_inert/TIMING_CONTROLS.md](probe_live_inert/TIMING_CONTROLS.md) | |
 | Huy's binding bench: gpt-oss state against frozen text readers (B1, B2) | [binding_bench/BINDING_REPORT.md](binding_bench/BINDING_REPORT.md) | |
 | What the notes and rollouts look like (dataset examples) | [probe_live_inert/DATASET_EXAMPLES.md](probe_live_inert/DATASET_EXAMPLES.md) | |
