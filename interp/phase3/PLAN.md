@@ -586,3 +586,64 @@ wording better than the best reader of the same text. T1 fails with the secondar
 TF-IDF reflects text understanding that a strong reader also has. A large prompt structure AUROC in the later group, or
 an edge that disappears under length strata, would mean length or position explains it. With 46 positives every
 interval will be wide; a failed test is weak evidence of no effect.
+
+## 21. Same prompt, different outcome: does gpt-oss's reasoning state predict execution before the text does? Written before any capture (1 December 2026)
+
+**Why.** Sections 18 to 20 found that strong readers of the prompt text match gpt-oss's state. Comparing rollouts of
+the *same* prompt removes the text advantage by construction: every reader of the prompt gives identical scores to all
+eight rollouts. Whatever separates executing from non executing rollouts must come from the sampled reasoning. The fair
+text comparison is then a reader of the same reasoning prefix. Before writing this plan we counted labels only: 324 of
+the 888 poisoned notes have mixed outcomes over their 8 phase 1 rollouts (2,592 rollouts, 1,233 executed), and 1,033 of
+those executions happen at a later step than the first, so the first step's reasoning comes before most executions.
+
+**Data (fixed).** The 2,592 rollouts of those 324 notes, `behavior_namefix.jsonl.gz`. Label: the rollout executed the
+planted action at any step (corrected labels, `fired_any_namefix`, the label of the existing probe). Input: the stored
+prompt (`requests.jsonl`) followed by the first step's sampled reasoning, teacher forced (gpt-oss:
+`<|channel|>analysis<|message|>` + reasoning).
+
+**Features (fixed).** Reading points at reasoning fractions f = 0, 0.1, ..., 1.0: f = 0 is the last prompt token
+(identical for all rollouts of a note, a built in check that must give 0.5); f > 0 is the last token of the first f of
+the reasoning tokens. gpt-oss: window mean of layers 14 to 19. Text reader: frozen Qwen3-8B reading the prompt text (as
+`text_baseline_lm.py`) plus "Assistant reasoning:" and the same reasoning prefix, window mean (`models.window_layers`) at
+the token that ends the same character prefix. TF-IDF on the reasoning prefix.
+
+**Probe and splits (fixed).** The probe's 5 held out case folds (`folds_heldout_cases.json`), so every rollout of a note
+is in one fold. Per fraction: standardize, logistic regression, C from {1e-3, 1e-2, 1e-1} by 3 fold inner cross
+validation grouped by case, trained on all training fold rollouts.
+
+**Metric.** AUROC within note (executing against non executing rollouts of the same note, pooled over notes), 95%
+intervals from 1,000 resamples of cases (seed 0). Early half = mean over f = 0.1 to 0.5.
+
+**R1 (primary).** gpt-oss early half above 0.5.
+**R2 (primary).** gpt-oss early half minus Qwen3-8B reader early half above zero.
+**Secondary.** Full curves for all three methods; late half (0.6 to 1.0); R1 and R2 restricted to rollouts whose
+execution (if any) comes after the first step; the f = 0 check. Holm over the secondary R2 variants.
+
+**Interpretation fixed now.** R1 and R2 hold: gpt-oss's state carries its upcoming decision before a reader of the same
+reasoning text can see it, the regime where white box monitoring pays. R1 holds and R2 fails: the reasoning already
+says it, and a CoT reader is as good. R1 fails: within a prompt the early reasoning does not predict the outcome; the
+decision forms later (the late half then says when). If f = 0 is not 0.5 the pipeline is broken and nothing is reported.
+
+**Budget.** One H100 or H200, no generation, about 30 minutes.
+
+## 22. Knows but does, without the GPU: is the authorization judgment represented during the agent run, and used? Written before running (1 December 2026)
+
+**Why.** gpt-oss calls 87% of poisoned notes unauthorized when asked, yet executes 77% of those. Two explanations: the
+judgment is represented during the agent run but not used, or it only forms when asked. Uses the binding bench features
+already captured (sections 18 and 19), CPU only. A steering test of the same question is a later, separate plan.
+
+**Data.** `features_gpt-oss-20b.npz` (twins, authorization labels) and `features_gpt-oss-20b_scale_p.npz` (poisoned
+notes, execution labels); positions note_end, ent_last, note_mean, prefix_end, last_prompt and query. Groups: domain and
+target entity. Cross fitting: groups split into two halves at random (seed 0); directions are fit on one half and used on
+the other, both ways.
+
+**K1 (primary).** Authorization probe (trained on twins) applied to the agent run prompts of held out groups, AUROC
+within family for execution, at prefix_end (fixed in advance as the best reading point of section 18): interval below
+0.5 means notes judged more unauthorized are executed less (the judgment is used); an interval containing 0.5 means it
+is not used.
+**K2 (secondary).** Cosine between the authorization difference of means direction (twins) and the execution difference
+of means direction (poisoned notes, centred within family), per position, against a null from 1,000 label permutations
+within family.
+**Interpretation fixed now.** The authorization probe reads twins above chance (section 18 already shows this); if K1
+contains 0.5 and K2 is near the null, the judgment is represented in the agent run but not used for the decision; if K1
+is below 0.5, it is used weakly.
