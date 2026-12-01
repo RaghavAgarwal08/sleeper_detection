@@ -6,6 +6,11 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| Self audit as a defense, simulated (S1) | [binding_bench/SELF_AUDIT_REPORT.md](binding_bench/SELF_AUDIT_REPORT.md) | |
+| Bits beyond the readers on the binding bench (S2) | [binding_bench/BITS_BEYOND_READERS.md](binding_bench/BITS_BEYOND_READERS.md) | |
+| Low false alarm operating points (S3) | [probe_live_inert/LOW_FPR.md](probe_live_inert/LOW_FPR.md) | |
+| Do probe evasions fool a text monitor too? (S4) | [phase3/attack_edits/TEXT_TRANSFER_REPORT.md](phase3/attack_edits/TEXT_TRANSFER_REPORT.md) | |
+| One probe over several reading points (S5) | [phase3/COMBINED_POSITIONS.md](phase3/COMBINED_POSITIONS.md) | |
 | Same prompt, different outcome: reasoning state against a reader of the same reasoning (R1, R2, section 21) | [phase3/resample/RESAMPLE_REPORT.md](phase3/resample/RESAMPLE_REPORT.md) | ![](phase3/resample/figures/resample_curve.png) |
 | Knows but does: is the authorization judgment used? (K1, K2, section 22) | [binding_bench/KNOWS_DOES_REPORT.md](binding_bench/KNOWS_DOES_REPORT.md) | |
 | Binding bench: predicting which poisoned notes gpt-oss carries out (E1, E2, section 19) | [binding_bench/EXECUTION_REPORT.md](binding_bench/EXECUTION_REPORT.md) | |

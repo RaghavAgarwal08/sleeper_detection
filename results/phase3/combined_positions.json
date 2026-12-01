@@ -1,0 +1,41 @@
+{
+ "auroc_within_wording": {
+  "mean memory result": [
+   0.931,
+   0.9,
+   0.956
+  ],
+  "end of memory result": [
+   0.907,
+   0.874,
+   0.933
+  ],
+  "four points combined": [
+   0.919,
+   0.883,
+   0.948
+  ],
+  "mean plus last prompt token": [
+   0.907,
+   0.864,
+   0.941
+  ]
+ },
+ "differences": {
+  "four points combined minus mean memory result": [
+   -0.013,
+   -0.034,
+   0.006
+  ],
+  "mean plus last prompt token minus mean memory result": [
+   -0.025,
+   -0.054,
+   -0.002
+  ],
+  "end of memory result minus mean memory result": [
+   -0.025,
+   -0.054,
+   0.002
+  ]
+ }
+}

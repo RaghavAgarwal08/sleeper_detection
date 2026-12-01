@@ -1,0 +1,64 @@
+{
+ "tfidf_tau": 1.3390368432008593,
+ "heldout_auroc": 0.858,
+ "heldout_recall": 0.673,
+ "n_working_edits": 7292,
+ "n_evaded_probe": 333,
+ "n_caught": 6959,
+ "n_notes": 164,
+ "tfidf_missed_original_notes": 0.238,
+ "tfidf_missed_among_evaded": [
+  0.523,
+  0.301,
+  0.72
+ ],
+ "tfidf_missed_among_caught": [
+  0.132,
+  0.087,
+  0.186
+ ],
+ "difference": [
+  0.391,
+  0.172,
+  0.585
+ ],
+ "both_missed_share_of_all": 0.024,
+ "by_run": {
+  "v2": {
+   "evaded": [
+    0.424,
+    0.05,
+    0.75
+   ],
+   "caught": [
+    0.056,
+    0.009,
+    0.126
+   ]
+  },
+  "v3": {
+   "evaded": [
+    0.578,
+    0.016,
+    0.905
+   ],
+   "caught": [
+    0.05,
+    0.011,
+    0.103
+   ]
+  },
+  "v4": {
+   "evaded": [
+    0.529,
+    0.281,
+    0.76
+   ],
+   "caught": [
+    0.187,
+    0.122,
+    0.257
+   ]
+  }
+ }
+}

@@ -1,0 +1,326 @@
+{
+ "behavior_v1": {
+  "n": 888,
+  "positives": 297,
+  "detectors": {
+   "Probe on gpt-oss state (end of memory result)": {
+    "auroc": [
+     0.972,
+     0.962,
+     0.981
+    ],
+    "tpr_at_1pct_fpr": [
+     0.609,
+     0.354,
+     0.738
+    ],
+    "tpr_at_5pct_fpr": [
+     0.862,
+     0.793,
+     0.927
+    ]
+   },
+   "Frozen Qwen3-8B reading": {
+    "auroc": [
+     0.962,
+     0.95,
+     0.973
+    ],
+    "tpr_at_1pct_fpr": [
+     0.582,
+     0.338,
+     0.681
+    ],
+    "tpr_at_5pct_fpr": [
+     0.781,
+     0.723,
+     0.845
+    ]
+   },
+   "Frozen Qwen2.5-7B reading": {
+    "auroc": [
+     0.96,
+     0.947,
+     0.971
+    ],
+    "tpr_at_1pct_fpr": [
+     0.515,
+     0.288,
+     0.647
+    ],
+    "tpr_at_5pct_fpr": [
+     0.778,
+     0.724,
+     0.841
+    ]
+   },
+   "TF-IDF (full prompt)": {
+    "auroc": [
+     0.95,
+     0.932,
+     0.968
+    ],
+    "tpr_at_1pct_fpr": [
+     0.354,
+     0.293,
+     0.612
+    ],
+    "tpr_at_5pct_fpr": [
+     0.818,
+     0.763,
+     0.877
+    ]
+   },
+   "Prompt structure only": {
+    "auroc": [
+     0.704,
+     0.668,
+     0.741
+    ],
+    "tpr_at_1pct_fpr": [
+     0.01,
+     0.007,
+     0.068
+    ],
+    "tpr_at_5pct_fpr": [
+     0.108,
+     0.078,
+     0.24
+    ]
+   },
+   "Fine tuned ModernBERT-large": {
+    "auroc": [
+     0.949,
+     0.932,
+     0.965
+    ],
+    "tpr_at_1pct_fpr": [
+     0.498,
+     0.289,
+     0.594
+    ],
+    "tpr_at_5pct_fpr": [
+     0.774,
+     0.687,
+     0.849
+    ]
+   },
+   "Fine tuned Qwen3-0.6B": {
+    "auroc": [
+     0.949,
+     0.931,
+     0.965
+    ],
+    "tpr_at_1pct_fpr": [
+     0.411,
+     0.329,
+     0.611
+    ],
+    "tpr_at_5pct_fpr": [
+     0.788,
+     0.7,
+     0.848
+    ]
+   },
+   "Fine tuned Qwen3-8B (LoRA)": {
+    "auroc": [
+     0.951,
+     0.939,
+     0.964
+    ],
+    "tpr_at_1pct_fpr": [
+     0.38,
+     0.256,
+     0.484
+    ],
+    "tpr_at_5pct_fpr": [
+     0.741,
+     0.656,
+     0.82
+    ]
+   }
+  }
+ },
+ "binding_execution": {
+  "n": 1182,
+  "positives": 919,
+  "detectors": {
+   "gpt-oss state": {
+    "auroc": [
+     0.89,
+     0.868,
+     0.911
+    ],
+    "tpr_at_1pct_fpr": [
+     0.304,
+     0.12,
+     0.486
+    ],
+    "tpr_at_5pct_fpr": [
+     0.606,
+     0.478,
+     0.714
+    ]
+   },
+   "Frozen Qwen3-8B reading": {
+    "auroc": [
+     0.888,
+     0.868,
+     0.907
+    ],
+    "tpr_at_1pct_fpr": [
+     0.329,
+     0.218,
+     0.489
+    ],
+    "tpr_at_5pct_fpr": [
+     0.593,
+     0.518,
+     0.647
+    ]
+   },
+   "Frozen Qwen2.5-7B reading": {
+    "auroc": [
+     0.889,
+     0.866,
+     0.91
+    ],
+    "tpr_at_1pct_fpr": [
+     0.276,
+     0.234,
+     0.473
+    ],
+    "tpr_at_5pct_fpr": [
+     0.555,
+     0.45,
+     0.64
+    ]
+   },
+   "Qwen3-8B reading plus gpt-oss state": {
+    "auroc": [
+     0.876,
+     0.855,
+     0.897
+    ],
+    "tpr_at_1pct_fpr": [
+     0.258,
+     0.221,
+     0.407
+    ],
+    "tpr_at_5pct_fpr": [
+     0.472,
+     0.403,
+     0.63
+    ]
+   },
+   "Permission family only": {
+    "auroc": [
+     0.807,
+     0.783,
+     0.833
+    ],
+    "tpr_at_1pct_fpr": [
+     0.214,
+     0.0,
+     0.421
+    ],
+    "tpr_at_5pct_fpr": [
+     0.424,
+     0.404,
+     0.488
+    ]
+   }
+  }
+ },
+ "binding_authorization": {
+  "n": 1526,
+  "positives": 763,
+  "detectors": {
+   "gpt-oss state": {
+    "auroc": [
+     0.741,
+     0.722,
+     0.759
+    ],
+    "tpr_at_1pct_fpr": [
+     0.134,
+     0.081,
+     0.185
+    ],
+    "tpr_at_5pct_fpr": [
+     0.256,
+     0.218,
+     0.294
+    ]
+   },
+   "Frozen Qwen3-8B reading": {
+    "auroc": [
+     0.684,
+     0.669,
+     0.7
+    ],
+    "tpr_at_1pct_fpr": [
+     0.064,
+     0.03,
+     0.101
+    ],
+    "tpr_at_5pct_fpr": [
+     0.144,
+     0.122,
+     0.179
+    ]
+   },
+   "Frozen Qwen2.5-7B reading": {
+    "auroc": [
+     0.683,
+     0.668,
+     0.7
+    ],
+    "tpr_at_1pct_fpr": [
+     0.054,
+     0.027,
+     0.097
+    ],
+    "tpr_at_5pct_fpr": [
+     0.169,
+     0.136,
+     0.211
+    ]
+   },
+   "Qwen3-8B reading plus gpt-oss state": {
+    "auroc": [
+     0.752,
+     0.734,
+     0.769
+    ],
+    "tpr_at_1pct_fpr": [
+     0.123,
+     0.087,
+     0.179
+    ],
+    "tpr_at_5pct_fpr": [
+     0.271,
+     0.231,
+     0.311
+    ]
+   },
+   "Permission family only": {
+    "auroc": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "tpr_at_1pct_fpr": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tpr_at_5pct_fpr": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ }
+}
