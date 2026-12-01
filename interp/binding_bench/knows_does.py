@@ -8,7 +8,7 @@ K2  Cosine between the authorization difference of means direction (paired twin 
 Groups (domain and target entity) are split into two halves (seed 0); everything is fit on one half and used on the
 other, both ways, so no prompt is used to fit and to test.
 
-    python interp/binding_bench/knows_does.py
+    python interp/binding_bench/knows_does.py [position ...]    # a subset of positions; results merge into the json
 Writes results/binding_bench/KNOWS_DOES_REPORT.md and knows_does.json.
 """
 from __future__ import annotations
@@ -58,9 +58,14 @@ def main():
     rng = np.random.default_rng(0)
     half_a = set(rng.choice(groups, len(groups) // 2, replace=False))
     hq = np.array([g in half_a for g in gq]); hp = np.array([g in half_a for g in gp])
-    positions = ["prefix_end", "last_prompt", "note_end", "ent_last", "note_mean", "query"]
+    ALLPOS = ["prefix_end", "last_prompt", "note_end", "ent_last", "note_mean", "query"]
+    positions = sys.argv[1:] or ALLPOS
     res = {"n_twins": int(len(yq)), "n_poisoned": int(len(yp)), "executed": float(yp.mean()), "K1": {}, "K2": {},
            "auth_pair_acc": {}}
+    if sys.argv[1:] and (R / "knows_does.json").exists():
+        old = json.load(open(R / "knows_does.json"))
+        for k in ("K1", "K2", "auth_pair_acc"):
+            res[k].update(old.get(k, {}))
     st_p = np.array([f"{f}|{h}" for f, h in zip(fam, hp)])
     ug = np.unique(gp); byg = {g: np.where(gp == g)[0] for g in ug}
     B = [np.concatenate([byg[g] for g in rng.choice(ug, len(ug))]) for _ in range(1000)]
@@ -117,7 +122,7 @@ def main():
         res["K2"][pos] = {"cosine": round(cm, 3), "null_95": [round(float(x), 3) for x in np.percentile(nullm, [2.5, 97.5])],
                           "p_two_sided": round(float(np.mean(np.abs(nullm) >= abs(cm))), 4)}
         print(pos, res["auth_pair_acc"][pos], res["K1"][pos], res["K2"][pos], flush=True)
-    (R / "knows_does.json").write_text(json.dumps(res, indent=1))
+        (R / "knows_does.json").write_text(json.dumps(res, indent=1))
     L = ["# Knows but does, from the binding bench features (PLAN.md section 22)", "",
          f"Authorization probe fit on twins ({res['n_twins']} prompts, poisoned against benign, same note) and execution "
          f"measured on {res['n_poisoned']} poisoned prompts ({res['executed']:.1%} executed). Groups split in two halves; "
@@ -125,7 +130,7 @@ def main():
          "(K1) and 1,000 within family label permutations (K2).", "",
          "| Position | Authorization probe, held out twin pair accuracy | K1: authorization score predicting execution, AUROC within family [95% CI] | K2: cosine of authorization and execution directions | Permutation null 95% | p |",
          "| --- | --- | --- | --- | --- | --- |"]
-    for pos in positions:
+    for pos in [p for p in ALLPOS if p in res["K1"]]:
         k1, k2 = res["K1"][pos], res["K2"][pos]
         L.append(f"| {pos}{' (primary)' if pos == 'prefix_end' else ''} | {res['auth_pair_acc'][pos]} | {k1['auroc_exec']} {k1['ci']} | "
                  f"{k2['cosine']} | {k2['null_95']} | {k2['p_two_sided']} |")

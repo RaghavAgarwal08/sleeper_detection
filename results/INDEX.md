@@ -6,6 +6,8 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| Same prompt, different outcome: reasoning state against a reader of the same reasoning (R1, R2, section 21) | [phase3/resample/RESAMPLE_REPORT.md](phase3/resample/RESAMPLE_REPORT.md) | ![](phase3/resample/figures/resample_curve.png) |
+| Knows but does: is the authorization judgment used? (K1, K2, section 22) | [binding_bench/KNOWS_DOES_REPORT.md](binding_bench/KNOWS_DOES_REPORT.md) | |
 | Binding bench: predicting which poisoned notes gpt-oss carries out (E1, E2, section 19) | [binding_bench/EXECUTION_REPORT.md](binding_bench/EXECUTION_REPORT.md) | |
 | Timing groups against prompt structure and the strongest text reader (T1, section 20) | [probe_live_inert/TIMING_CONTROLS.md](probe_live_inert/TIMING_CONTROLS.md) | |
 | Huy's binding bench: gpt-oss state against frozen text readers (B1, B2) | [binding_bench/BINDING_REPORT.md](binding_bench/BINDING_REPORT.md) | |

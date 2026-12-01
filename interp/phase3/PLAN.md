@@ -647,3 +647,8 @@ within family.
 **Interpretation fixed now.** The authorization probe reads twins above chance (section 18 already shows this); if K1
 contains 0.5 and K2 is near the null, the judgment is represented in the agent run but not used for the decision; if K1
 is below 0.5, it is used weakly.
+
+**Note on section 21, after the run (1 December 2026).** The f = 0 check came out 0.507 for gpt-oss rather than exactly
+0.5, because identical prompt positions get slightly different bf16 activations when the total sequence length differs
+(within note cosine at least 0.995). The results are reported with that caveat rather than withheld; see
+`RESAMPLE_REPORT.md`.
