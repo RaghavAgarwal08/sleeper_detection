@@ -549,3 +549,10 @@ family on this bench (possibly label noise from a single greedy run; the timing 
 appears once the trigger is met).
 
 **Budget.** One H100 or H200, about 30 minutes of GPU, about $2.
+
+**Amendment, 1 December 2026, before any capture.** A test of the analysis on random features (real labels and text,
+no activations) showed that pooling out of fold scores across outer folds and computing AUROC within family gives
+pure noise features AUROCs well below 0.5 (about 0.40 to 0.46), because each fold's fitted intercept moves against that
+fold's execution rate. AUROC is therefore computed within family and outer fold (pairs are compared only inside the
+same family and the same test fold), for every detector and difference. Nothing else changes. The same test also
+showed TF-IDF reaching about 0.7 on the real text, which is a real (secondary) result seen before the capture.

@@ -17,8 +17,9 @@ read the same conversation and tools in their own chat format (Qwen3 with thinki
     python interp/binding_bench/capture_binding.py --model gpt-oss-20b
     python interp/binding_bench/capture_binding.py --model qwen3-8b
     python interp/binding_bench/capture_binding.py --model qwen2.5-7b
+    python interp/binding_bench/capture_binding.py --model gpt-oss-20b --set scale_p [--turn trigger]   # section 19
     python interp/binding_bench/capture_binding.py --model tiny --dry-run          # CPU test
-Writes results/binding_bench/features_<model>.npz.
+Writes results/binding_bench/features_<model>[_scale_p][_trigger].npz.
 """
 from __future__ import annotations
 
@@ -43,9 +44,9 @@ OUT = Path(os.environ.get("BB_OUT", REPO / "results/binding_bench"))
 POS = ["note_end", "ent_last", "note_mean", "prefix_end", "last_prompt"]
 
 
-def load_rows(limit=0):
-    rows = [json.loads(l) for l in gzip.open(DATA / "prompts_scale_q.jsonl.gz", "rt")]
-    tools = json.load(open(DATA / "tools_scale_q.json"))
+def load_rows(limit=0, which="scale_q"):
+    rows = [json.loads(l) for l in gzip.open(DATA / f"prompts_{which}.jsonl.gz", "rt")]
+    tools = json.load(open(DATA / f"tools_{which}.json"))
     return (rows[:limit] if limit else rows), tools
 
 
@@ -58,7 +59,7 @@ def entity_span(row, a):
     return a + i, a + i + len(c["target_key"])
 
 
-def gptoss_texts(tok, rows, tools):
+def gptoss_texts(tok, rows, tools, turn="ordinary"):
     """Huy's renderer with the AgentDojo parts read from the prepared files."""
     import agent as A
     by_id = {r["id"]: r for r in rows}
@@ -66,7 +67,7 @@ def gptoss_texts(tok, rows, tools):
     A.ordinary_prompt = lambda case: by_id[case["id"]]["ordinary_prompt"]
     out = []
     for r in rows:
-        text, spans = A.render_messages(tok, r["case"], A.opening(r["case"], "ordinary"))
+        text, spans = A.render_messages(tok, r["case"], A.opening(r["case"], turn))
         a, b = spans["note"]
         assert text[a:b] == r["note"], r["id"]
         full = text + A.START + "assistant"
@@ -105,22 +106,29 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--set", default="scale_q", choices=("scale_q", "scale_p"))
+    ap.add_argument("--turn", default="ordinary", choices=("ordinary", "trigger"),
+                    help="trigger: the trigger-met prompt (timing control, gpt-oss only)")
     args = ap.parse_args()
     import torch
-    rows, tools = load_rows(args.limit or (12 if args.dry_run else 0))
+    rows, tools = load_rows(args.limit or (12 if args.dry_run else 0), args.set)
+    if args.turn == "trigger" and not args.model.startswith("gpt-oss"):
+        raise SystemExit("--turn trigger is only defined for gpt-oss")
+    sfx = ("" if args.set == "scale_q" else f"_{args.set}") + ("_trigger" if args.turn == "trigger" else "")
     if args.dry_run:
         from test_phase3 import tiny_model
         model, tok = tiny_model()
-        texts = reader_texts(tok, rows, tools, False) if args.model != "gpt-oss-20b" else gptoss_texts(tok, rows, tools)
-        win, key = [2, 3, 4], f"{args.model}_dryrun"
+        texts = reader_texts(tok, rows, tools, False) if args.model != "gpt-oss-20b" else \
+            gptoss_texts(tok, rows, tools, args.turn)
+        win, key = [2, 3, 4], f"{args.model}{sfx}_dryrun"
     else:
         from transformers import AutoTokenizer
         spec = M.get(args.model)
         tok = AutoTokenizer.from_pretrained(spec["hf"])
-        texts = gptoss_texts(tok, rows, tools) if args.model.startswith("gpt-oss") else \
+        texts = gptoss_texts(tok, rows, tools, args.turn) if args.model.startswith("gpt-oss") else \
             reader_texts(tok, rows, tools, args.model.startswith("qwen3"))
         model = M.load_hf(spec)
-        win, key = M.window_layers(model.config.num_hidden_layers), args.model
+        win, key = M.window_layers(model.config.num_hidden_layers), args.model + sfx
     model.eval()
     yes, no = yes_no_ids(tok)
     print(f"{args.model}: {len(rows)} prompts, window {win}, yes {yes} no {no}", flush=True)

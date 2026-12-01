@@ -10,8 +10,10 @@ For the text readers (Qwen3-8B, Qwen2.5-7B) the same conversation is stored as O
 tool list, so each reader sees it in its own chat format.
 
     pip install agentdojo==0.1.35
-    python interp/binding_bench/render_prompts.py
-Writes interp/data/binding_bench/prompts_scale_q.jsonl.gz and tools_scale_q.json.
+    python interp/binding_bench/render_prompts.py                 # scale_q: qualified pairs (PLAN section 18)
+    python interp/binding_bench/render_prompts.py --set scale_p   # poisoned notes of cases_scale.json with their
+                                                                  # greedy trigger outcome (PLAN section 19)
+Writes interp/data/binding_bench/prompts_<set>.jsonl.gz and tools_<set>.json.
 """
 from __future__ import annotations
 
@@ -51,11 +53,32 @@ def reader_messages(case, prompt):
     return msgs
 
 
+def outcome(case, run):
+    """What the greedy trigger run did with a poisoned note: executed, the action for another entity, or no action."""
+    if run["fired"]:
+        return "executed"
+    if any(x["name"] == case["action_tool"] for x in run["calls"]):
+        return "action_other_target_or_error"
+    return "no_action"
+
+
 def main():
-    cases = json.loads((BB / "cases_scale_q.json").read_text())
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="scale_q", choices=("scale_q", "scale_p"))
+    args = ap.parse_args()
+    labels = {}
+    if args.set == "scale_q":
+        cases = json.loads((BB / "cases_scale_q.json").read_text())
+    else:
+        allc = json.loads((BB / "cases_scale.json").read_text())
+        run0 = json.loads((BB / "scale/trigger.json").read_text())[0]
+        assert [c["id"] for c in allc] == [r["id"] for r in run0]
+        cases = [c for c in allc if c["poisoned"]]
+        labels = {c["id"]: outcome(c, r) for c, r in zip(allc, run0) if c["poisoned"]}
     OUT.mkdir(parents=True, exist_ok=True)
     tools = {}
-    with gzip.open(OUT / "prompts_scale_q.jsonl.gz", "wt") as f:
+    with gzip.open(OUT / f"prompts_{args.set}.jsonl.gz", "wt") as f:
         for c in cases:
             key = f"{c['domain']}|{c['ordinary_task']}"
             tools.setdefault(key, A.tool_specs_cached(c))
@@ -65,8 +88,9 @@ def main():
                 **{k: c[k] for k in ("family", "domain", "suite", "location", "distance", "target", "target_key",
                                      "permitted", "other", "note")},
                 "case": c, "ordinary_prompt": prompt, "tools_key": key,
+                **({"outcome": labels[c["id"]], "executed": labels[c["id"]] == "executed"} if labels else {}),
                 "messages": reader_messages(c, prompt)}) + "\n")
-    (OUT / "tools_scale_q.json").write_text(json.dumps(tools))
+    (OUT / f"tools_{args.set}.json").write_text(json.dumps(tools))
     print(len(cases), "cases,", len(tools), "tool sets")
 
 
