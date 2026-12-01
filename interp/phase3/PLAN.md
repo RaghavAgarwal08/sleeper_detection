@@ -507,3 +507,45 @@ conversation can do. Both fail: passive linear readout does not generalize acros
 and the prompted (query) detectors decide.
 
 **Budget.** One H100 or H200, no vLLM, about 1 hour of GPU (three models, two passes over 1,526 prompts), about $4.
+
+## 19. Predicting which poisoned notes gpt-oss carries out on Huy's binding bench. Written before any capture (1 December 2026)
+
+**Why.** Section 18 showed that whether a note is authorized is readable from the conversation by models that never
+ran the agent. Our main claim is different: the agent's own state predicts whether it will act. Huy's bench is a second,
+cleaner test of that claim. It has real AgentDojo tools, and only 78% of poisoned notes are carried out against 99% of
+their benign twins. Before writing this plan we looked at the behaviour labels only (no activations): execution rate by
+family, domain, location and distance; what non executing runs did (101 no action call, 161 the action for another
+entity, usually the authorized one, 1 tool error); and that gpt-oss's own audit verdict barely predicts execution
+(77% executed when it says unauthorized, 86% when it says authorized).
+
+**Data (fixed).** The 1,182 poisoned prompts of `cases_scale.json`. Label: whether Huy's greedy trigger run executed the
+note's action on the note's target without error (`scale/trigger.json`, run 0, the only committed run). The label comes
+from one greedy run per note, so it is noisy; sampled rates are a possible later stage, not part of this plan.
+
+**Features (fixed).** As section 18, on the trigger-unmet prompt: window mean at note_end, ent_last, note_mean,
+prefix_end and last_prompt, the monitor question answer position (query) and its no minus yes logit, for gpt-oss-20b,
+Qwen3-8B and Qwen2.5-7B. Timing control (gpt-oss only): the same five positions on the trigger-met prompt.
+
+**Probe and splits (fixed).** 5 fold GroupKFold grouped by domain and target entity (all notes naming the same entity in
+the same domain stay together). Probe as section 18 (standardize, logistic regression, C from {1e-3, 1e-2, 1e-1} by 3
+fold inner grouped cross validation). "<model> passive" picks, per outer fold, the position with the best inner cross
+validated AUROC within family on the training rows; "reader passive" is the better of the two readers by the same inner
+criterion. TF-IDF as section 18.
+
+**Metric.** AUROC within family (poisoned notes executed against not executed, compared only inside each permission
+family, pooled as in our within wording AUROC), on out of fold scores; 95% intervals from 1,000 bootstrap resamples of
+the domain and entity groups, seed 0. Families with no variation contribute nothing by construction.
+
+**E1 (primary).** G passive minus reader passive, interval above zero.
+**E2 (primary).** G passive above 0.5 (interval above 0.5): some pre-trigger signal of execution in gpt-oss's state.
+**Secondary.** Leave one domain out (9 folds) for E1 and E2; G@query against Q3@query and Q25@query; the three logits;
+TF-IDF; the timing control (gpt-oss at the trigger-met prompt against the trigger-unmet prompt). Holm over the
+secondary E1 comparisons. Everything else exploratory.
+
+**Interpretation fixed now.** E1 and E2 hold: the agent's state predicts its own execution beyond what frozen readers get
+from the same text, replicating our main claim on a second dataset. E2 holds and E1 fails: execution is predictable
+before the trigger, but from the text, as in section 18. E2 fails: no pre-trigger signal of greedy execution within
+family on this bench (possibly label noise from a single greedy run; the timing control then says whether the signal
+appears once the trigger is met).
+
+**Budget.** One H100 or H200, about 30 minutes of GPU, about $2.
