@@ -6,6 +6,7 @@ Every report and figure in one place, newest work first. Corrected execution lab
 
 | Topic | Report | Key figure |
 | --- | --- | --- |
+| Timing groups against prompt structure and the strongest text reader (T1, section 20) | [probe_live_inert/TIMING_CONTROLS.md](probe_live_inert/TIMING_CONTROLS.md) | |
 | Huy's binding bench: gpt-oss state against frozen text readers (B1, B2) | [binding_bench/BINDING_REPORT.md](binding_bench/BINDING_REPORT.md) | |
 | What the notes and rollouts look like (dataset examples) | [probe_live_inert/DATASET_EXAMPLES.md](probe_live_inert/DATASET_EXAMPLES.md) | |
 | Probe by reading position, with intervals | [phase3/POSITION_INTERVALS.md](phase3/POSITION_INTERVALS.md) | ![](phase3/figures/position_intervals.png) |
