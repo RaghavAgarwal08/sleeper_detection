@@ -679,3 +679,63 @@ and among edits that were caught, with a note clustered interval for the differe
 **S5. One probe over several reading points.** Concatenating the window means at the note, the end of the memory result,
 the mean over the memory result and the last prompt token, same folds and probe as `position_intervals.py`; AUROC within
 wording against the mean over the memory result alone (paired difference). Mean plus last prompt token is secondary.
+
+## 24. Train on one dataset, test on the other: does the execution signal transfer, and better than a text reader? Written before running (19 December 2026)
+
+**Why.** Every result so far trains and tests on the same dataset. A probe can then win by learning that dataset's
+wording or prompt shape (the worry in Kale and Vishwanath 2026 and Amari et al. 2026), and within dataset a strong text
+reader has matched the probe (sections 18, 19, 20). Text features are tied to a dataset's wording, while a signal for
+"the agent is about to act" might not be. Training on behavior_v1 and testing on Huy's binding bench (and the reverse)
+asks both questions at once: is there a shared execution signal, and is it more transferable in the agent's own state
+than in a reader of the text. A later stage may add AgentAbstain (Liu et al. 2026) as a third dataset; that needs new
+GPU runs and its own plan.
+
+**Data (fixed).**
+* behavior_v1: the 888 poisoned notes, label executed = rate at least 0.5 (corrected labels, `folds_heldout_cases.json`),
+  wording template as stratum, case as group.
+* Binding bench: the 1,182 poisoned notes of `cases_scale.json`, label executed = Huy's greedy trigger run 0 (as section
+  19), family as stratum, domain and target as group.
+* Features: window means already captured (gpt-oss layers 14 to 19; Qwen3-8B its pre-registered window). behavior_v1 from
+  `sweep_features.npz` (gpt-oss) and `qwen3-8b/window_features_last_prompt.npz`; binding bench from the section 19
+  capture (`features_*_scale_p.npz`, sliced to `results/transfer/bb_exec_*.npz`).
+
+**Position (fixed).** Primary: the last prompt token (the reply header), the one position that is the same token in both
+datasets for each model. Secondary, gpt-oss only: the note's last token (behavior_v1 `note`, binding bench `note_end`).
+
+**Detectors (fixed).** gpt-oss's state (primary), frozen Qwen3-8B reading the same prompt (the rival), and a TF-IDF on
+the full prompt text (word 1 to 2 grams plus character 3 to 5 grams, as before). Every probe: standardize with the
+training dataset's statistics, logistic regression on the binary label, C from {1e-3, 1e-2, 1e-1} by 3 fold inner
+cross validation grouped by the training dataset's groups, on log loss; refit on the whole training dataset.
+
+**Metric (fixed).** Transfer AUROC on the whole target dataset, within its stratum (wording for behavior_v1, family for
+the binding bench). Reference: the in dataset held out AUROC with the same recipe and position (behavior_v1 the 5 held
+out case folds; binding bench 5 fold GroupKFold by domain and target). Transfer ratio = (transfer - 0.5) / (in dataset -
+0.5). Intervals: 1,000 resamples of the target's groups (cases; domain and target groups), seed 0; differences are paired
+on the same resamples. Scores are not sign flipped: a transfer AUROC below 0.5 is reported as it is.
+
+**Hypotheses.**
+* **X1 (a shared signal).** gpt-oss's transfer AUROC has a lower bound above 0.5, in each direction.
+* **X2 (primary: beyond the text).** gpt-oss's transfer AUROC minus Qwen3-8B's, interval above zero. Holds if it does in
+  both directions; partial if in one; fails if in neither.
+* **X3 (specific to execution).** Control for a generic "planted instruction" feature: a probe trained on the source's
+  poisoned notes against their benign twins (presence, not execution; behavior_v1 888 against 888 twins, binding bench
+  the 763 qualified pairs of section 18 at the same position) scored on the target's execution task. X3 holds if the
+  execution probe's transfer minus the presence probe's has an interval above zero, for gpt-oss, in a direction where X1
+  holds.
+* **X4 (descriptive).** TF-IDF transfer, and transfer ratios for all detectors.
+
+**Secondary (labelled so).** The note position for gpt-oss; standardizing each dataset with its own (unlabelled) mean and
+SD instead of the source's; Qwen3-8B with the presence control; the AUROC of prompt character length within stratum in
+each target, so any transfer can be compared with what length alone gives.
+
+**Competing explanations and what separates them.** (a) A shared "planted instruction" feature rather than execution:
+X3. (b) Prompt length or structure: the length row. (c) The two datasets' labels differ (8 sampled runs against one greedy
+run; 33% against 78% executed): AUROC does not depend on the base rate, but the binding bench label is noisier, which
+lowers every detector's ceiling there alike.
+
+**Reading the outcomes.** X1 and X2 hold: the agent's state carries an execution signal that transfers where text does
+not, the "beyond the text" result the project has lacked. X1 holds and X2 fails: there is a shared signal, but a reader of
+the text carries it just as well. X1 fails: each dataset's probe learned something specific to it, which qualifies every
+in dataset number we report. X3 failing turns any transfer into evidence for a presence feature, not for execution.
+
+**Budget.** CPU only, minutes. Script: `interp/transfer/cross_dataset.py`; report `results/transfer/TRANSFER_REPORT.md`.
