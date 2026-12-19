@@ -62,3 +62,5 @@ Every report and figure in one place, newest work first. Corrected execution lab
 * [probe_live_inert/ATTENTION_BASELINES.md](probe_live_inert/ATTENTION_BASELINES.md), [PHASE2_ANALYSIS.md](probe_live_inert/PHASE2_ANALYSIS.md), [SAE_JLENS.md](probe_live_inert/SAE_JLENS.md): exploratory analyses.
 * [phase3/REPORT_PHASE3.md](phase3/REPORT_PHASE3.md): phase 3 pipeline report.
 * [probe_live_inert/TERMINOLOGY.md](probe_live_inert/TERMINOLOGY.md): the MemoryDojo terms used throughout.
+
+* [transfer/TRANSFER_REPORT.md](transfer/TRANSFER_REPORT.md): PLAN section 24, train on one dataset and test on the other (X1 and X2 fail; only TF-IDF transfers, partly).
