@@ -739,3 +739,7 @@ the text carries it just as well. X1 fails: each dataset's probe learned somethi
 in dataset number we report. X3 failing turns any transfer into evidence for a presence feature, not for execution.
 
 **Budget.** CPU only, minutes. Script: `interp/transfer/cross_dataset.py`; report `results/transfer/TRANSFER_REPORT.md`.
+
+*Clarification, added before running (19 December 2026):* the TF-IDF keeps its earlier pre-registered recipe (no
+standardization, C = 1, as in section 23 S4); the C grid above applies to the activation probes. The binding bench
+presence control uses the section 18 capture's last prompt token.
